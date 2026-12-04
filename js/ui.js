@@ -157,12 +157,13 @@ function grafikGaris(data, o) {
 // ---------- Cetak / PDF ----------
 async function cetak(o) {
   const set = (App.boot && App.boot.pengaturan) || {};
-  const logo = await App.logoData();
+  const tpq = o.kop === 'tpq';
+  const logo = tpq ? '' : await App.logoData();
   const kota = set.KOTA || 'Surabaya';
   $('#cetak').innerHTML = `<style>@page { size: A4 ${o.lanskap ? 'landscape' : 'portrait'}; margin: 12mm; }</style>
-    <div class="kop">${logo ? `<img src="${logo}" alt="">` : ''}<div><h1>${esc(set.NAMA_MADRASAH || 'MI Miftahul Ulum Semampir')}</h1><p>${esc(set.ALAMAT || '')}</p><p>Tahun Pelajaran ${esc(set.TAHUN_AJARAN || '')}</p></div></div>
+    <div class="kop">${logo ? `<img src="${logo}" alt="">` : ''}<div><h1>${esc(tpq ? set.NAMA_TPQ : set.NAMA_MADRASAH || 'MI Miftahul Ulum Semampir')}</h1><p>${esc(tpq ? set.ALAMAT_TPQ : set.ALAMAT || '')}</p><p>Tahun Pelajaran ${esc(set.TAHUN_AJARAN || '')}</p></div></div>
     <h2>${esc(o.judul)}</h2><p class="periode">${esc(o.periode || '')}</p>${o.isi}
-    <div class="ttd"><div>${esc(kota)}, ${tglIndo(hariIniLokal(), 'tanpaHari')}<br>Kepala Madrasah<div class="ruang"></div><b><u>${esc(set.KEPALA_MADRASAH || '')}</u></b>${set.NIP_KEPALA ? '<br>NIP. ' + esc(set.NIP_KEPALA) : ''}</div></div>`;
+    <div class="ttd"><div>${esc(kota)}, ${tglIndo(hariIniLokal(), 'tanpaHari')}<br>${tpq ? 'Kepala TPQ' : 'Kepala Madrasah'}<div class="ruang"></div><b><u>${esc((tpq ? set.KEPALA_TPQ : set.KEPALA_MADRASAH) || '')}</u></b>${!tpq && set.NIP_KEPALA ? '<br>NIP. ' + esc(set.NIP_KEPALA) : ''}</div></div>`;
   document.title = o.judul + ' — ' + (o.periode || '');
   setTimeout(() => { window.print(); document.title = 'Absensi Terpadu — MI Miftahul Ulum Semampir'; }, 150);
 }
